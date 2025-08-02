@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Stopwatch App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      text-align: center;
+      padding: 40px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    .stopwatch {
+      background: #fff;
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+      display: inline-block;
+    }
+
+    #time {
+      font-size: 48px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .start { background: #4caf50; color: white; }
+    .pause { background: #f57c00; color: white; }
+    .reset { background: #e53935; color: white; }
+    .lap   { background: #2196f3; color: white; }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+      max-height: 200px;
+      overflow-y: auto;
+      border-top: 1px solid #ccc;
+    }
+
+    ul li {
+      padding: 5px;
+      border-bottom: 1px solid #eee;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🕒 Stopwatch App</h1>
+
+  <div class="stopwatch">
+    <div id="time">00:00:00.000</div>
+    <button class="start" onclick="startStopwatch()">Start</button>
+    <button class="pause" onclick="pauseStopwatch()">Pause</button>
+    <button class="reset" onclick="resetStopwatch()">Reset</button>
+    <button class="lap" onclick="recordLap()">Lap</button>
+
+    <ul id="laps"></ul>
+  </div>
+
+  <script>
+    let startTime = 0;
+    let elapsedTime = 0;
+    let timerInterval;
+    let isRunning = false;
+
+    function formatTime(ms) {
+      const milliseconds = ms % 1000;
+      const totalSeconds = Math.floor(ms / 1000);
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      return (
+        `${String(hours).padStart(2, '0')}:` +
+        `${String(minutes).padStart(2, '0')}:` +
+        `${String(seconds).padStart(2, '0')}.` +
+        `${String(milliseconds).padStart(3, '0')}`
+      );
+    }
+
+    function updateDisplay() {
+      const currentTime = Date.now();
+      const time = elapsedTime + (isRunning ? currentTime - startTime : 0);
+      document.getElementById("time").textContent = formatTime(time);
+    }
+
+    function startStopwatch() {
+      if (!isRunning) {
+        startTime = Date.now();
+        timerInterval = setInterval(updateDisplay, 50);
+        isRunning = true;
+      }
+    }
+
+    function pauseStopwatch() {
+      if (isRunning) {
+        elapsedTime += Date.now() - startTime;
+        clearInterval(timerInterval);
+        isRunning = false;
+      }
+    }
+
+    function resetStopwatch() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      startTime = 0;
+      elapsedTime = 0;
+      document.getElementById("time").textContent = "00:00:00.000";
+      document.getElementById("laps").innerHTML = "";
+    }
+
+    function recordLap() {
+      const time = isRunning
+        ? elapsedTime + (Date.now() - startTime)
+        : elapsedTime;
+
+      const lapItem = document.createElement("li");
+      lapItem.textContent = formatTime(time);
+      document.getElementById("laps").appendChild(lapItem);
+      lapItem.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+  </script>
+
+</body>
+</html>
